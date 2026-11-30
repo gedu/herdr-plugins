@@ -6,17 +6,31 @@ import { text, hline } from './grid.js';
 export const LABEL_W = 8;
 const NEXT = ' · next:';
 
-// Progress and markers of a flow, or of a summary `{id, done, total, blocked, unseen}`.
+// Progress and markers of a flow, or of a summary `{id, done, active, total, blocked, unseen}`.
 export function summary(f) {
   const nodes = f.nodes;
-  if (!nodes) return { id: f.id, done: f.done ?? 0, total: f.total ?? 0, blocked: f.blocked ?? 0, unseen: !!f.unseen };
+  if (!nodes) return { id: f.id, done: f.done ?? 0, active: f.active ?? 0, total: f.total ?? 0, blocked: f.blocked ?? 0, unseen: !!f.unseen };
   let done = 0;
+  let active = 0;
   let blocked = 0;
   for (const n of nodes) {
     if (n.state === 'done') done++;
+    else if (n.state === 'in_progress') active++;
     else if (n.state === 'blocked') blocked++;
   }
-  return { id: f.id, done, total: nodes.length, blocked, unseen: !!f.unseen };
+  return { id: f.id, done, active, total: nodes.length, blocked, unseen: !!f.unseen };
+}
+
+// Progress bar of `width` cells from `col`, cut at `end`: done in the done color, in progress
+// in white (at least one cell while any node is in progress), the rest in track color.
+export function drawBar(g, col, row, width, { done = 0, active = 0, total = 0 }, end = col + width) {
+  const doneW = total ? Math.round((done / total) * width) : 0;
+  let activeW = total ? Math.round(((done + active) / total) * width) - doneW : 0;
+  if (active && !activeW && doneW < width) activeW = 1;
+  const room = (from, w) => Math.max(0, Math.min(w, end - from));
+  hline(g, col, row, room(col, doneW), glyphs.bar_fill, { fg: 'done' });
+  hline(g, col + doneW, row, room(col + doneW, activeW), glyphs.bar_fill, { fg: 'emphasis' });
+  hline(g, col + doneW + activeW, row, room(col + doneW + activeW, width - doneW - activeW), glyphs.bar_fill, { fg: 'track' });
 }
 
 // Writes [text, style] pieces from `col`, never past `end` (exclusive). Returns the next col.
@@ -122,7 +136,8 @@ function agentsRow(g, flow, sep) {
 // `note` writes a muted `layout` row on row 6.
 export function drawHeader(g, flow, { flows = [flow], hint = 'tab next flow · / all flows', compact = false, note } = {}) {
   const W = g.cols;
-  const { done, total } = summary(flow);
+  const progress = summary(flow);
+  const { done, total } = progress;
   drawTabs(g, 0, flow, flows.length ? flows : [flow], { hint, compact });
   hline(g, 0, 1, W, glyphs.rule, { fg: 'track' });
   const unit = flow.layout === 'screens' ? 'screens' : 'nodes';
@@ -130,10 +145,7 @@ export function drawHeader(g, flow, { flows = [flow], hint = 'tab next flow · /
   const c = pieces(g, 1, 2, [[flow.id, { fg: 'accent' }], ['  ']], W - 1);
   text(g, c, 2, flow.feature ?? '', { fg: 'emphasis', bold: true }, W - 2 - piecesWidth(count) - c - 1);
   right(g, 2, count);
-  const barW = W - 2;
-  const filled = total ? Math.round((done / total) * barW) : 0;
-  hline(g, 1, 3, filled, glyphs.bar_fill, { fg: 'accent' });
-  hline(g, 1 + filled, 3, barW - filled, glyphs.bar_fill, { fg: 'track' });
+  drawBar(g, 1, 3, W - 2, progress);
   nowRow(g, flow.now);
   agentsRow(g, flow, compact ? '   ' : '    ');
   if (note) {

@@ -135,3 +135,23 @@ test('a wide (CJK/emoji) char in a title keeps the right border in its column', 
   assert.match(rowText(g, 8), /PROJ-12 open/);
   assert.ok(left > 0);
 });
+
+test('header bar: done in green, in progress in white, the rest empty track', () => {
+  const states = ['done', 'done', 'done', 'done', 'in_progress', 'pending', 'pending', 'blocked', 'pending', 'pending'];
+  const f = { id: 'bar', feature: 'Bar', layout: 'tree', nodes: states.map((state, i) => ({ id: `n${i}`, title: `N${i}`, state })) };
+  const g = render(f, { cols: 82, rows: 30, flows: [f] });
+  const fg = (c) => g.cells[3 * g.cols + c].fg;
+  // bar is 80 cells from col 1: 4/10 done = 32 cells, 1/10 in progress = 8 cells
+  for (let c = 1; c <= 32; c++) assert.equal(fg(c), 'done', `col ${c}`);
+  for (let c = 33; c <= 40; c++) assert.equal(fg(c), 'emphasis', `col ${c}`);
+  for (let c = 41; c <= 80; c++) assert.equal(fg(c), 'track', `col ${c}`);
+  assert.match(rowText(g, 2), / 4\/10/);
+});
+
+test('header bar: an in-progress node gets at least one cell however many nodes there are', () => {
+  const nodes = Array.from({ length: 200 }, (_, i) => ({ id: `n${i}`, title: `N${i}`, state: i === 0 ? 'in_progress' : 'pending' }));
+  const f = { id: 'bar', feature: 'Bar', layout: 'tree', nodes };
+  const g = render(f, { cols: 82, rows: 30, flows: [f] });
+  assert.equal(g.cells[3 * g.cols + 1].fg, 'emphasis');
+  assert.equal(g.cells[3 * g.cols + 2].fg, 'track');
+});

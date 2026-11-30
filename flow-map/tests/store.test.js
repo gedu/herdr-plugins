@@ -73,7 +73,7 @@ test('a failing update leaves the file byte-identical', async () => {
 test('list summarizes every flow', async () => {
   await create('Alpha', { id: 'alpha' });
   await update('alpha', (f) => {
-    f.nodes.push({ id: 'a', title: 'A', state: 'done', issues: [] }, { id: 'b', title: 'B', state: 'blocked', issues: [] });
+    f.nodes.push({ id: 'a', title: 'A', state: 'done', issues: [] }, { id: 'b', title: 'B', state: 'blocked', issues: [] }, { id: 'c', title: 'C', state: 'in_progress', issues: [] });
     f.agents.push({ tab: 2, node: 'a', name: 'X' });
   });
   await create('Beta', { id: 'beta' });
@@ -82,7 +82,8 @@ test('list summarizes every flow', async () => {
   const a = rows[0];
   assert.equal(a.feature, 'Alpha');
   assert.equal(a.done, 1);
-  assert.equal(a.total, 2);
+  assert.equal(a.active, 1);
+  assert.equal(a.total, 3);
   assert.equal(a.blocked, true);
   assert.equal(rows[1].blocked, false);
   assert.ok(a.updated);

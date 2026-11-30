@@ -17,7 +17,7 @@ The goldens in `screens/` are the visual target. `*.txt` is the exact character 
 | 0 | flow tabs (right: `tab next flow · / all flows`) |
 | 1 | rule `─` in track color |
 | 2 | flow id (accent) · feature name (bold) · at the right margin `n/m nodes done` |
-| 3 | progress bar: `━`, track color, filled part in accent = done/total × (W-2) |
+| 3 | progress bar: `━` across W-2 cells: done nodes in the done color (green), in-progress nodes in emphasis (white, at least one cell while any is in progress), the rest in track color |
 | 4 | `now` + current step (bold) + ` · next: …` muted. Label column is 8 wide |
 | 5 | `agents` + one `◂ tab N · node` per attached tab, 4 spaces apart |
 | 6 … H-9 | map |

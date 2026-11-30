@@ -133,6 +133,7 @@ export async function list() {
       id,
       feature: flow.feature ?? id,
       done: nodes.filter((n) => n.state === 'done').length,
+      active: nodes.filter((n) => n.state === 'in_progress').length,
       total: nodes.length,
       blocked: nodes.some((n) => n.state === 'blocked'),
       updated: flow.updated ?? null,
