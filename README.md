@@ -9,6 +9,7 @@ Herdr plugins, one per folder. Each folder has its own `herdr-plugin.toml` and i
 | [`tab-names`](tab-names/) | Names each tab after its agent's worktree or branch, e.g. `frn · issue-436`. |
 | [`timesheet`](timesheet/) | Drafts the day's Productive time entry from your commits and PRs; publishes on confirm. |
 | [`flow-map`](flow-map/) | A live map of a long feature (tree, screens, layers) that every agent on it updates with `flow`. |
+| [`metro`](metro/) | The React Native, Expo and Metro servers running on this machine, and a key to stop each. |
 
 Claude Code mods live in [`claude-mods/`](claude-mods/); this repo is also their marketplace:
 
@@ -54,8 +55,8 @@ Written so an agent can run it top to bottom. Each step says how to check it wor
    ```sh
    git clone https://github.com/gedu/herdr-plugins.git ~/Documents/mine/herdr-plugins
    cd ~/Documents/mine/herdr-plugins
-   for p in pr-pane issue-card tab-names timesheet flow-map; do herdr plugin link "./$p"; done
-   herdr plugin list   # gedu.pr-pane, gedu.issue-card, gedu.tab-names, gedu.timesheet, gedu.flow-map, all enabled
+   for p in pr-pane issue-card tab-names timesheet flow-map metro; do herdr plugin link "./$p"; done
+   herdr plugin list   # gedu.pr-pane, gedu.issue-card, gedu.tab-names, gedu.timesheet, gedu.flow-map, gedu.metro, all enabled
    ```
 
    Without a clone, `herdr plugin install gedu/herdr-plugins/<folder>` works too, and
@@ -80,6 +81,7 @@ Written so an agent can run it top to bottom. Each step says how to check it wor
    | `prefix+d` | hunk diff of the focused pane's folder |
    | `prefix+t` | Draft and publish the day's Productive time entry |
    | `prefix+m` | Flow map of the feature agents are working on |
+   | `prefix+shift+m` | Running Metro servers; `x` stops one |
 
 4. **Timesheet token.** The person creates a Productive API token (Settings → API integrations)
    and runs this themselves, so the token never passes through an agent or the repo:

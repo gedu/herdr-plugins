@@ -1,0 +1,20 @@
+id = "gedu.metro"
+name = "Metro servers"
+version = "0.1.0"
+min_herdr_version = "0.9.5"
+description = "Lists the React Native, Expo and Metro servers running on this machine and stops the one you pick."
+platforms = ["macos", "linux"]
+
+[[actions]]
+id = "open"
+title = "Show the running Metro servers"
+contexts = ["workspace"]
+command = ["node", "src/open.js"]
+
+[[panes]]
+id = "list"
+title = "Metro servers"
+placement = "popup"
+width = "70%"
+height = 14
+command = ["node", "src/popup.js"]
