@@ -1,0 +1,10 @@
+{
+  "name": "herdr-metro",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Herdr plugin: the running React Native, Expo and Metro servers, and a key to stop each.",
+  "type": "module",
+  "engines": { "node": ">=20" },
+  "scripts": { "test": "node --test tests/*.test.js" },
+  "license": "MIT"
+}

@@ -43,3 +43,9 @@ key = "prefix+m"
 type = "plugin_action"
 command = "gedu.flow-map.open"
 description = "flow map of the current feature"
+
+[[keys.command]]
+key = "prefix+shift+m"
+type = "plugin_action"
+command = "gedu.metro.open"
+description = "running Metro servers, stop one"
