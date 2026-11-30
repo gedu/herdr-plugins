@@ -1,7 +1,7 @@
 // Flow list (SPEC §9, `/`): a rounded panel with one row per flow.
 import { glyphs, stateOf } from './tokens.js';
 import { fill, hline, put, text, vline } from './grid.js';
-import { pieces, keyPieces, summary } from './frame.js';
+import { pieces, keyPieces, summary, drawBar } from './frame.js';
 
 const EDGE = { fg: 'edge' };
 const MUTED = { fg: 'muted' };
@@ -66,11 +66,7 @@ export function drawList(g, flows, { index = 0 } = {}) {
     cell(row, col.id, f.id, on ? { fg: 'emphasis', bold: true } : { fg: 'text' }, 18);
     cell(row, col.feat, f.feature ?? '', { fg: 'text' }, col.featureW - 2);
     cell(row, col.done, `${s.done}/${s.total}`, s.total ? { fg: 'text' } : MUTED, 7);
-    const filled = s.total ? Math.round((s.done / s.total) * BAR) : 0;
-    if (col.progress < right - 1) {
-      hline(g, col.progress, row, Math.min(filled, right - 1 - col.progress), glyphs.bar_fill, { fg: 'accent' });
-      hline(g, col.progress + filled, row, Math.max(0, Math.min(BAR - filled, right - 1 - col.progress - filled)), glyphs.bar_fill, { fg: 'track' });
-    }
+    if (col.progress < right - 1) drawBar(g, col.progress, row, BAR, s, right - 1);
     const tabs = [...new Set((f.agents ?? []).map((a) => a.tab))];
     const agents = tabs.length
       ? tabs.flatMap((t, k) => [...(k ? [['  ']] : []), [glyphs.agent_tag, { fg: 'accent' }], [` tab ${t}`, { fg: 'text' }]])

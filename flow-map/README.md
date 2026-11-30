@@ -21,6 +21,9 @@ time) and `layers` (architecture). States: `✓ done`, `● in progress`, `○ p
 never told apart by color alone. When the map is wider than the popup it switches to a vertical
 list instead of scrolling sideways.
 
+The progress bar under the title (and in the `/` flow list) fills green for done nodes, then
+white for the ones in progress, and stays empty for the rest.
+
 ## Use it
 
 1. Ask an agent to start a map, or run `flow new "Purchases · free trial & restore"`. It prints a
