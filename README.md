@@ -34,6 +34,19 @@ herdr plugin link ./pr-pane
 
 Written so an agent can run it top to bottom. Each step says how to check it worked.
 
+Only steps 1 and 3 are required. Everything else is optional: do the steps for the pieces the
+person wants and skip the rest. Nothing depends on anything else, so adding one later is just
+its step again.
+
+| Piece | Step | Needs | Optional extras |
+| --- | --- | --- | --- |
+| `pr-pane`, `issue-card`, `tab-names` | 2 | `gh` logged in | none |
+| `timesheet` | 2 + 4 | a Productive API token | the person runs the token setup |
+| `flow-map` | 2 + 5 | nothing | `flow` on the PATH and its skill |
+| `metro` | 2 | `lsof` (ships with macOS) | none |
+| `agent-todos` mod | 6 | Claude Code | turns on task tools in `~/.claude/settings.json` |
+| `wrap` mod | 7 | Claude Code | Engram, only to also save a session summary |
+
 1. **Tools.** Herdr >= 0.9.5, Node >= 20, git, the GitHub CLI and [hunk](https://hunk.dev).
 
    ```sh
@@ -55,6 +68,7 @@ Written so an agent can run it top to bottom. Each step says how to check it wor
    ```sh
    git clone https://github.com/gedu/herdr-plugins.git ~/Documents/mine/herdr-plugins
    cd ~/Documents/mine/herdr-plugins
+   # keep only the plugins the person wants in this list
    for p in pr-pane issue-card tab-names timesheet flow-map metro; do herdr plugin link "./$p"; done
    herdr plugin list   # gedu.pr-pane, gedu.issue-card, gedu.tab-names, gedu.timesheet, gedu.flow-map, gedu.metro, all enabled
    ```
@@ -111,6 +125,24 @@ Written so an agent can run it top to bottom. Each step says how to check it wor
    ```sh
    cd ~/Documents/mine/herdr-plugins/claude-mods/wrap && npm run setup
    ```
+
+### Learned the hard way
+
+Things that cost time here and will on another Mac.
+
+| Symptom | Cause | Fix |
+| --- | --- | --- |
+| Every plugin fails with `No such file or directory (os error 2)` | The Herdr server's PATH has no `node` (nvm) | Link node into `~/.local/bin` (step 1), restart the Herdr server |
+| A key does nothing after editing `herdr-plugin.toml` | Herdr caches a linked plugin's manifest | `herdr plugin link ./<folder>` again; edits under `src/` need nothing |
+| A popup's last action silently does nothing (e.g. `o` opening a URL) | Herdr kills a popup's child processes when it closes | Spawn the helper detached and close only when it exits |
+| `/wrap` says unknown command, or `/wrap:wrap` shows up | A plugin's commands get its name in front, and hooks load when Claude starts | `npm run setup` links the command into `~/.claude/commands/`; restart Claude Code. `/unwrap` loads the brief by hand in a session that was already running |
+| No todos pane in Claude Code | Claude Code 2.1.x has the task tools off | `agent-todos` setup sets `CLAUDE_CODE_ENABLE_TODO_TOOLS=1` in `~/.claude/settings.json`; restart Claude Code |
+| Herdr keys vanished after running the dotfiles installer | Gentleman.Dots copies its base `config.toml` over yours | Keep the file in your dotfiles and set `HERDR_CONFIG_PATH` (see below) |
+| `claude -p` from a script burns ~150k tokens | An open stdin pipe makes it read extra context | Close stdin (`stdio: 'ignore'`); timesheet already does |
+| `ctrl+shift+p` does nothing | The terminal does not send the kitty keyboard protocol | Use Ghostty or kitty, or bind a free `prefix+` key |
+
+Wrap briefs, the Productive token and plugin state are per machine on purpose: nothing from
+`~/.claude/wraps/` or `~/.config/` needs to be copied.
 
 ### A key does nothing
 
