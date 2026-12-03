@@ -4,9 +4,13 @@ Continue a Claude Code session after `/clear` without writing, copying or pastin
 
 ## Use
 
-1. `/wrap` (optionally with notes: `/wrap the deploy is blocked on the API key`).
-   Claude saves a session summary to Engram when it is available, and writes a brief for the
-   next session: goal, what is done, next step, a TODOs table, decisions, key files.
+1. `/wrap`, optionally with what comes next. Claude saves a session summary to Engram when it
+   is available, and writes a brief for the next session. Two modes, picked from your arguments:
+   - **Continue** (`/wrap` or `/wrap the deploy is blocked on the API key`): a full brief with
+     goal, next step, TODOs, decisions, key files and suggested skills. Finished work is
+     referenced (branch, commit, PR), not retold.
+   - **New task** (`/wrap next: add the todo panel`): a lean, background-only brief, so the new
+     task starts with a little context and no pending steps pulling it back.
 2. `/clear`, or exit and start `claude` again in the same folder.
 3. The new session starts with the brief loaded ("Wrap loaded: …"). Tell it to go on.
 
