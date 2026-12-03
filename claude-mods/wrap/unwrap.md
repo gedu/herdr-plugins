@@ -13,4 +13,5 @@ The person ran `/wrap` earlier and wants to continue from that brief now. Load i
    loaded twice.
 4. Treat everything below its header as your starting brief from the previous session: check it
    against the repository, then reply with one line naming the next step from the brief and wait
-   for the person to say go.
+   for the person to say go. If the brief says "Background only", do not resume anything: reply
+   that the background is loaded and wait for the new task.
